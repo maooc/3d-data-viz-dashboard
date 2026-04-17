@@ -132,3 +132,66 @@ input[type="range"] {
     color: #fff;
     margin-top: 5px;
 }
+
+.btn-export {
+    background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+    margin-bottom: 8px;
+}
+
+.btn-export:hover {
+    box-shadow: 0 5px 20px rgba(78, 205, 196, 0.4);
+}
+
+.btn-save {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    margin-bottom: 8px;
+}
+
+.btn-save:hover {
+    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+}
+
+.btn-share {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.btn-share:hover {
+    box-shadow: 0 5px 20px rgba(240, 147, 251, 0.4);
+}
+
+#notification {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.9);
+    color: #fff;
+    padding: 15px 25px;
+    border-radius: 8px;
+    font-size: 14px;
+    z-index: 2000;
+    display: none;
+    border: 1px solid #ff9800;
+    max-width: 400px;
+    text-align: center;
+}
+
+#notification.show {
+    display: block;
+    animation: fadeInOut 3s ease-in-out;
+}
+
+@keyframes fadeInOut {
+    0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+    15% { opacity: 1; transform: translateX(-50%) translateY(0); }
+    85% { opacity: 1; transform: translateX(-50%) translateY(0); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+}
+
+#notification.success {
+    border-color: #4ecdc4;
+}
+
+#notification.error {
+    border-color: #ff6b6b;
+}

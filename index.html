@@ -51,6 +51,53 @@
         <div class="control-group">
             <button id="refreshBtn" class="btn">刷新数据</button>
         </div>
+        
+        <div class="control-group">
+            <label>场景管理</label>
+            <div class="scene-actions">
+                <input type="text" id="sceneName" placeholder="场景名称" class="scene-input">
+                <button id="saveSceneBtn" class="btn btn-small">保存场景</button>
+            </div>
+            <select id="savedScenes">
+                <option value="">-- 加载已保存场景 --</option>
+            </select>
+            <div class="scene-actions">
+                <button id="loadSceneBtn" class="btn btn-small">加载</button>
+                <button id="deleteSceneBtn" class="btn btn-small btn-danger">删除</button>
+            </div>
+        </div>
+        
+        <div class="control-group">
+            <label>导出</label>
+            <div class="export-actions">
+                <button id="exportImageBtn" class="btn btn-small">导出图片 (4K)</button>
+                <button id="exportVideoBtn" class="btn btn-small">录制视频</button>
+            </div>
+            <div id="recordingStatus" class="recording-status" style="display: none;">
+                <span class="recording-dot"></span> 录制中...
+                <button id="stopRecordingBtn" class="btn btn-small btn-danger">停止</button>
+            </div>
+        </div>
+        
+        <div class="control-group">
+            <label>分享</label>
+            <button id="generateLinkBtn" class="btn btn-small">生成分享链接</button>
+            <div id="shareLinkContainer" class="share-link-container" style="display: none;">
+                <input type="text" id="shareLink" readonly class="share-input">
+                <button id="copyLinkBtn" class="btn btn-small">复制</button>
+            </div>
+        </div>
+        
+        <div class="control-group">
+            <label>导入/导出场景文件</label>
+            <div class="file-actions">
+                <button id="exportSceneFileBtn" class="btn btn-small">导出为文件</button>
+                <label class="file-label btn btn-small">
+                    导入文件
+                    <input type="file" id="importSceneFile" accept=".json" style="display: none;">
+                </label>
+            </div>
+        </div>
     </div>
     
     <div id="info">

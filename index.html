@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D数据可视化仪表盘</title>
+    <link rel="stylesheet" href="src/main.css">
+</head>
+<body>
+    <div id="container"></div>
+    
+    <div id="controls">
+        <h2>3D数据可视化仪表盘</h2>
+        <p>交互式数据展示</p>
+        
+        <div class="control-group">
+            <label>数据类型</label>
+            <select id="dataType">
+                <option value="sales">销售数据</option>
+                <option value="traffic">流量数据</option>
+                <option value="performance">性能数据</option>
+                <option value="financial">财务数据</option>
+            </select>
+        </div>
+        
+        <div class="control-group">
+            <label>图表类型</label>
+            <select id="chartType">
+                <option value="bars">3D柱状图</option>
+                <option value="pie">3D饼图</option>
+                <option value="scatter">3D散点图</option>
+                <option value="surface">3D曲面图</option>
+            </select>
+        </div>
+        
+        <div class="control-group">
+            <label>动画效果</label>
+            <select id="animation">
+                <option value="grow">生长动画</option>
+                <option value="wave">波动效果</option>
+                <option value="rotate">旋转效果</option>
+                <option value="pulse">脉冲效果</option>
+            </select>
+        </div>
+        
+        <div class="control-group">
+            <label>数据点数量</label>
+            <input type="range" id="dataPoints" min="10" max="100" step="5" value="30">
+        </div>
+        
+        <div class="control-group">
+            <button id="refreshBtn" class="btn">刷新数据</button>
+        </div>
+    </div>
+    
+    <div id="info">
+        <span id="dataInfo">数据: 0</span>
+        <span id="fps">FPS: 0</span>
+    </div>
+    
+    <div id="tooltip"></div>
+    
+    <script type="module" src="src/main.js"></script>
+</body>
+</html>

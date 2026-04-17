@@ -51,6 +51,26 @@
         <div class="control-group">
             <button id="refreshBtn" class="btn">刷新数据</button>
         </div>
+
+        <div class="control-group section-divider">
+            <label>📷 导出与分享</label>
+            <div class="btn-group">
+                <button id="exportImageBtn" class="btn btn-secondary">导出图片</button>
+                <button id="exportVideoBtn" class="btn btn-secondary">录制视频</button>
+            </div>
+            <div class="btn-group">
+                <button id="saveConfigBtn" class="btn btn-secondary">保存配置</button>
+                <button id="loadConfigBtn" class="btn btn-secondary">加载配置</button>
+            </div>
+            <button id="shareLinkBtn" class="btn btn-primary">生成分享链接</button>
+            <div id="recordingIndicator" class="recording-indicator hidden">
+                <span class="recording-dot"></span>
+                录制中...
+                <span id="recordingTime">00:00</span>
+            </div>
+        </div>
+
+        <div id="toast" class="toast hidden"></div>
     </div>
     
     <div id="info">

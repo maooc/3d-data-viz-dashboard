@@ -16,7 +16,14 @@ class DataDashboard {
         this.raycaster = new THREE.Raycaster();
         this.mouse = new THREE.Vector2();
         
+        this.isRecording = false;
+        this.mediaRecorder = null;
+        this.recordedChunks = [];
+        this.recordingStartTime = 0;
+        this.recordingInterval = null;
+        
         this.init();
+        this.loadConfigFromURL();
         this.generateData();
         this.createChart();
         this.setupEventListeners();
@@ -347,6 +354,246 @@ class DataDashboard {
             this.generateData();
             this.createChart();
         });
+
+        document.getElementById('exportImageBtn').addEventListener('click', () => {
+            this.exportHighResImage();
+        });
+
+        document.getElementById('exportVideoBtn').addEventListener('click', () => {
+            this.toggleRecording();
+        });
+
+        document.getElementById('saveConfigBtn').addEventListener('click', () => {
+            this.saveConfig();
+        });
+
+        document.getElementById('loadConfigBtn').addEventListener('click', () => {
+            this.loadConfig();
+        });
+
+        document.getElementById('shareLinkBtn').addEventListener('click', () => {
+            this.generateShareLink();
+        });
+    }
+
+    showToast(message, duration = 3000) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.remove('hidden');
+        setTimeout(() => {
+            toast.classList.add('hidden');
+        }, duration);
+    }
+
+    exportHighResImage() {
+        const originalPixelRatio = this.renderer.getPixelRatio();
+        this.renderer.setPixelRatio(4);
+        
+        const originalSize = {
+            width: this.renderer.domElement.width,
+            height: this.renderer.domElement.height
+        };
+        
+        const size = 3840;
+        this.camera.aspect = 1;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(size, size, false);
+        this.renderer.render(this.scene, this.camera);
+        
+        const link = document.createElement('a');
+        link.download = `3d-visualization-${Date.now()}.png`;
+        link.href = this.renderer.domElement.toDataURL('image/png', 1.0);
+        link.click();
+        
+        this.camera.aspect = window.innerWidth / window.innerHeight;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setPixelRatio(originalPixelRatio);
+        this.renderer.setSize(originalSize.width / originalPixelRatio, originalSize.height / originalPixelRatio, false);
+        
+        this.showToast('✅ 高清图片已导出！');
+    }
+
+    toggleRecording() {
+        if (this.isRecording) {
+            this.stopRecording();
+        } else {
+            this.startRecording();
+        }
+    }
+
+    startRecording() {
+        const stream = this.renderer.domElement.captureStream(30);
+        this.mediaRecorder = new MediaRecorder(stream, {
+            mimeType: 'video/webm;codecs=vp9',
+            videoBitsPerSecond: 8000000
+        });
+
+        this.recordedChunks = [];
+        
+        this.mediaRecorder.ondataavailable = (e) => {
+            if (e.data.size > 0) {
+                this.recordedChunks.push(e.data);
+            }
+        };
+
+        this.mediaRecorder.onstop = () => {
+            const blob = new Blob(this.recordedChunks, { type: 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.download = `3d-visualization-${Date.now()}.webm`;
+            link.href = url;
+            link.click();
+            URL.revokeObjectURL(url);
+            this.showToast('✅ 视频已导出！');
+        };
+
+        this.mediaRecorder.start(100);
+        this.isRecording = true;
+        this.recordingStartTime = Date.now();
+        
+        document.getElementById('exportVideoBtn').textContent = '停止录制';
+        document.getElementById('exportVideoBtn').classList.add('btn-recording');
+        document.getElementById('recordingIndicator').classList.remove('hidden');
+        
+        this.recordingInterval = setInterval(() => {
+            const elapsed = Math.floor((Date.now() - this.recordingStartTime) / 1000);
+            const minutes = Math.floor(elapsed / 60).toString().padStart(2, '0');
+            const seconds = (elapsed % 60).toString().padStart(2, '0');
+            document.getElementById('recordingTime').textContent = `${minutes}:${seconds}`;
+        }, 1000);
+
+        this.showToast('🎥 开始录制视频...');
+    }
+
+    stopRecording() {
+        if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+            this.mediaRecorder.stop();
+        }
+        
+        this.isRecording = false;
+        clearInterval(this.recordingInterval);
+        
+        document.getElementById('exportVideoBtn').textContent = '录制视频';
+        document.getElementById('exportVideoBtn').classList.remove('btn-recording');
+        document.getElementById('recordingIndicator').classList.add('hidden');
+    }
+
+    getCurrentConfig() {
+        return {
+            dataType: this.dataType,
+            chartType: this.chartType,
+            animation: this.animation,
+            dataPoints: this.dataPoints,
+            camera: {
+                x: this.camera.position.x,
+                y: this.camera.position.y,
+                z: this.camera.position.z
+            },
+            timestamp: Date.now()
+        };
+    }
+
+    applyConfig(config) {
+        this.dataType = config.dataType || 'sales';
+        this.chartType = config.chartType || 'bars';
+        this.animation = config.animation || 'grow';
+        this.dataPoints = config.dataPoints || 30;
+
+        document.getElementById('dataType').value = this.dataType;
+        document.getElementById('chartType').value = this.chartType;
+        document.getElementById('animation').value = this.animation;
+        document.getElementById('dataPoints').value = this.dataPoints;
+
+        if (config.camera) {
+            this.camera.position.set(
+                config.camera.x,
+                config.camera.y,
+                config.camera.z
+            );
+        }
+
+        this.generateData();
+        this.createChart();
+    }
+
+    saveConfig() {
+        const config = this.getCurrentConfig();
+        localStorage.setItem('3d-dashboard-config', JSON.stringify(config));
+        this.showToast('💾 配置已保存到本地！');
+    }
+
+    loadConfig() {
+        const saved = localStorage.getItem('3d-dashboard-config');
+        if (saved) {
+            const config = JSON.parse(saved);
+            this.applyConfig(config);
+            this.showToast('📂 配置已加载！');
+        } else {
+            this.showToast('❌ 没有找到保存的配置');
+        }
+    }
+
+    generateShareLink() {
+        const config = this.getCurrentConfig();
+        const encoded = btoa(encodeURIComponent(JSON.stringify(config)));
+        const shareURL = `${window.location.origin}${window.location.pathname}?config=${encoded}`;
+        
+        navigator.clipboard.writeText(shareURL).then(() => {
+            this.showToast('🔗 分享链接已复制到剪贴板！');
+        }).catch(() => {
+            this.createShareModal(shareURL);
+        });
+    }
+
+    createShareModal(url) {
+        const modal = document.createElement('div');
+        modal.id = 'shareModal';
+        modal.innerHTML = `
+            <div class="modal-content">
+                <h3>🔗 分享链接</h3>
+                <p style="color: #aaa; font-size: 12px; margin-bottom: 10px;">复制以下链接分享您的可视化场景：</p>
+                <input type="text" value="${url}" readonly id="shareURLInput">
+                <div class="modal-buttons">
+                    <button class="btn btn-primary" id="copyShareBtn">复制链接</button>
+                    <button class="btn btn-secondary" id="closeModalBtn">关闭</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+
+        document.getElementById('copyShareBtn').addEventListener('click', () => {
+            document.getElementById('shareURLInput').select();
+            document.execCommand('copy');
+            this.showToast('✅ 链接已复制！');
+            document.body.removeChild(modal);
+        });
+
+        document.getElementById('closeModalBtn').addEventListener('click', () => {
+            document.body.removeChild(modal);
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                document.body.removeChild(modal);
+            }
+        });
+    }
+
+    loadConfigFromURL() {
+        const params = new URLSearchParams(window.location.search);
+        const configParam = params.get('config');
+        
+        if (configParam) {
+            try {
+                const config = JSON.parse(decodeURIComponent(atob(configParam)));
+                setTimeout(() => {
+                    this.applyConfig(config);
+                    this.showToast('🔗 已从分享链接加载配置！');
+                }, 500);
+            } catch (e) {
+                console.error('Failed to load config from URL:', e);
+            }
+        }
     }
     
     onMouseMove(event) {

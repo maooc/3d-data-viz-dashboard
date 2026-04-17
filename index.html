@@ -51,6 +51,19 @@
         <div class="control-group">
             <button id="refreshBtn" class="btn">刷新数据</button>
         </div>
+        
+        <div class="control-group">
+            <label>导出功能</label>
+            <button id="exportImageBtn" class="btn btn-export">导出高清图片</button>
+            <button id="exportVideoBtn" class="btn btn-export">录制视频 (5秒)</button>
+        </div>
+        
+        <div class="control-group">
+            <label>场景管理</label>
+            <button id="saveConfigBtn" class="btn btn-save">保存配置</button>
+            <button id="loadConfigBtn" class="btn btn-save">加载配置</button>
+            <button id="shareLinkBtn" class="btn btn-share">生成分享链接</button>
+        </div>
     </div>
     
     <div id="info">
@@ -59,6 +72,10 @@
     </div>
     
     <div id="tooltip"></div>
+    
+    <input type="file" id="configFileInput" accept=".json" style="display: none;">
+    
+    <div id="notification"></div>
     
     <script type="module" src="src/main.js"></script>
 </body>
